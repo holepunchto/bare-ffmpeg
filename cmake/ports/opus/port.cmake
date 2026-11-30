@@ -16,7 +16,7 @@ if(WIN32)
 endif()
 
 declare_port(
-  "github:xiph/opus@v1.5.2"
+  "github:xiph/opus@1.5.2"
   opus
   BYPRODUCTS lib/${lib}
   ARGS ${args}
