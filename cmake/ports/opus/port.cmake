@@ -16,12 +16,10 @@ if(WIN32)
 endif()
 
 declare_port(
-  "github:xiph/opus@1.5.2"
+  "github:xiph/opus@1.6.1"
   opus
   BYPRODUCTS lib/${lib}
   ARGS ${args}
-  PATCHES
-    patches/01-windows-clang.patch
 )
 
 add_library(opus STATIC IMPORTED GLOBAL)
