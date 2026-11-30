@@ -3757,6 +3757,19 @@ bare_ffmpeg__check_audio_frame(
 }
 
 static int
+bare_ffmpeg_samples_alignment_offset(
+  js_env_t *env,
+  js_receiver_t,
+  js_arraybuffer_span_t target,
+  uint64_t offset,
+  int32_t alignment
+) {
+  auto address = reinterpret_cast<uintptr_t>(&target[offset]);
+
+  return static_cast<int>((alignment - address % alignment) % alignment);
+}
+
+static int
 bare_ffmpeg_samples_fill(
   js_env_t *env,
   js_receiver_t,
@@ -5722,6 +5735,7 @@ bare_ffmpeg_exports(js_env_t *env, js_value_t *exports) {
   V("getImageLineSize", bare_ffmpeg_image_get_line_size)
 
   V("samplesBufferSize", bare_ffmpeg_samples_buffer_size)
+  V("samplesAlignmentOffset", bare_ffmpeg_samples_alignment_offset)
   V("fillSamples", bare_ffmpeg_samples_fill)
   V("copySamples", bare_ffmpeg_samples_copy)
   V("readSamples", bare_ffmpeg_samples_read)

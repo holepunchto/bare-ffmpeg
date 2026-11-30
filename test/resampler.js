@@ -344,6 +344,44 @@ test('resampler accepts sample format strings', (t) => {
   t.is(new Float32Array(output.data.buffer, output.data.byteOffset, 8)[0], 0.5)
 })
 
+test('resampler output does not depend on where samples are allocated', (t) => {
+  const nbSamples = 64
+  const outputs = new Set()
+
+  for (let padding = 0; padding < 8; padding++) {
+    using resampler = new ffmpeg.Resampler(48000, 'MONO', 'FLT', 48000, 'MONO', 'S16')
+
+    Buffer.allocUnsafe(padding * 8 + 1)
+
+    using inputFrame = createAudioFrame(
+      nbSamples,
+      ffmpeg.constants.channelLayouts.MONO,
+      ffmpeg.constants.sampleFormats.FLT
+    )
+    const input = new ffmpeg.Samples()
+    input.fill(inputFrame)
+
+    // Exact ties between two S16 values, which SIMD and scalar code may round
+    // in different directions.
+    const values = new Float32Array(input.data.buffer, input.data.byteOffset, nbSamples)
+    for (let i = 0; i < nbSamples; i++) values[i] = (2 * i + 0.5) / 32768
+
+    using outputFrame = createAudioFrame(
+      nbSamples,
+      ffmpeg.constants.channelLayouts.MONO,
+      ffmpeg.constants.sampleFormats.S16
+    )
+    const output = new ffmpeg.Samples()
+    output.fill(outputFrame)
+
+    resampler.convert(inputFrame, outputFrame)
+
+    outputs.add(output.data.toString('hex'))
+  }
+
+  t.is(outputs.size, 1)
+})
+
 test('resampler throws on unknown sample format strings', (t) => {
   t.exception(
     () => new ffmpeg.Resampler(48000, 'STEREO', 'NOPE', 48000, 'STEREO', 'FLT'),
