@@ -346,12 +346,13 @@ test('resampler accepts sample format strings', (t) => {
 
 test('resampler output does not depend on where samples are allocated', (t) => {
   const nbSamples = 64
+  const poolAlignment = 8
   const outputs = new Set()
 
-  for (let padding = 0; padding < 8; padding++) {
+  for (let shift = 0; shift < 64; shift += poolAlignment) {
     using resampler = new ffmpeg.Resampler(48000, 'MONO', 'FLT', 48000, 'MONO', 'S16')
 
-    Buffer.allocUnsafe(padding * 8 + 1)
+    Buffer.allocUnsafe(shift)
 
     using inputFrame = createAudioFrame(
       nbSamples,
