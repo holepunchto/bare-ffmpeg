@@ -12,7 +12,7 @@ set(args
 )
 
 if(WIN32)
-  list(APPEND args -DOPUS_DISABLE_INTRINSICS=ON)
+  list(APPEND args -DOPUS_DISABLE_INTRINSICS=ON -DOPUS_STATIC_RUNTIME=ON)
 endif()
 
 declare_port(
