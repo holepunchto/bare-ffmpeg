@@ -193,7 +193,7 @@ list(JOIN path ":" path)
 list(APPEND env "PATH=${path}")
 
 declare_port(
-  "github:webmproject/libvpx@v1.15.0"
+  "github:webmproject/libvpx@1.15.0"
   libvpx
   AUTOTOOLS
   BYPRODUCTS lib/${lib}

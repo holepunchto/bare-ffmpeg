@@ -13,7 +13,7 @@ runs:
     - run: pip3 install meson
       shell: bash
       if: ${{ inputs.platform == 'linux' || inputs.platform == 'android' }}
-    - run: sudo apt-get install -y libasound2-dev libpulse-dev
+    - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libpulse-dev
       shell: bash
       if: ${{ inputs.platform == 'linux' }}
     - run: brew install meson
