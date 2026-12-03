@@ -9,6 +9,7 @@
 #include <bare.h>
 #include <js.h>
 #include <jstl.h>
+#include <jstl/std.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
