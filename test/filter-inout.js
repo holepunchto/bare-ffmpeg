@@ -17,7 +17,7 @@ test('it should expose a destroy method', (t) => {
 test('it should expose a name getter', (t) => {
   using filterInOut = new ffmpeg.FilterInOut()
 
-  t.is(filterInOut.name, undefined)
+  t.is(filterInOut.name, null)
 })
 
 test('it should expose a name setter', (t) => {

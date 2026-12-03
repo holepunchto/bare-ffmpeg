@@ -21,7 +21,7 @@ const filterInOut = new ffmpeg.FilterInOut()
 
 Gets or sets the name identifier for this input/output pad.
 
-**Returns**: `string` or `undefined` if not set
+**Returns**: `string` or `null` if not set
 
 **Example:**
 
