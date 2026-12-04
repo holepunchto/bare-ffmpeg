@@ -19,7 +19,7 @@
   "scripts": {
     "format": "prettier --write . && lunte --fix",
     "lint": "prettier --check . && lunte",
-    "test": "bare-native-test --config test/build.js --defer bare-cov test.js"
+    "test": "bare-native-test --build-config test/build.js --defer bare-cov test.js"
   },
   "repository": {
     "type": "git",
@@ -33,8 +33,8 @@
   "homepage": "https://github.com/holepunchto/bare-ffmpeg#readme",
   "devDependencies": {
     "bare-assert": "^1.1.0",
-    "bare-native": "^0.3.6",
-    "bare-native-test": "^0.1.7",
+    "bare-native": "^0.3.9",
+    "bare-native-test": "^0.2.0",
     "brittle": "^4.5.0",
     "cmake-bare": "^1.18.0",
     "cmake-harden": "^1.0.2",
