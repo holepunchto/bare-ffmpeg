@@ -1,6 +1,6 @@
 {
   "name": "bare-ffmpeg",
-  "version": "1.7.5",
+  "version": "1.7.6",
   "description": "Low-level FFmpeg bindings for Bare",
   "exports": {
     ".": "./index.js",
