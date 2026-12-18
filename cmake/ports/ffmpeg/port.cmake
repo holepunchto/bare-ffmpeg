@@ -33,9 +33,38 @@ set(args
   --enable-cross-compile
 )
 
-if(WIN32)
-  list(APPEND args --disable-filter=gfxcapture)
-endif()
+# Only build the filters listed here. The buffers and sinks are the ends of a
+# graph, and `scale`, `format`, `aformat`, and `aresample` are inserted by
+# libavfilter itself to convert between filters. `negate` depends on `lut`.
+set(filters
+  abuffer
+  abuffersink
+  afade
+  aformat
+  aresample
+  asetnsamples
+  astats
+  buffer
+  buffersink
+  color
+  format
+  hflip
+  hstack
+  lut
+  negate
+  nullsink
+  scale
+  sine
+  split
+  testsrc
+  transpose
+  vflip
+  volume
+)
+
+list(JOIN filters "," filters)
+
+list(APPEND args --disable-filters "--enable-filter=${filters}")
 
 if(CMAKE_BUILD_TYPE MATCHES "Release")
   list(APPEND args --disable-debug)

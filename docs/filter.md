@@ -13,7 +13,7 @@ const filter = new ffmpeg.Filter(name)
 
 ### Parameters
 
-- `name` (`string`): The filter name (e.g., `'scale'`, `'buffer'`, `'overlay'`)
+- `name` (`string`): The filter name. Only these filters are built: `abuffer`, `abuffersink`, `afade`, `aformat`, `aresample`, `asetnsamples`, `astats`, `buffer`, `buffersink`, `color`, `format`, `hflip`, `hstack`, `lut`, `negate`, `nullsink`, `scale`, `sine`, `split`, `testsrc`, `transpose`, `vflip`, `volume`
 
 **Returns**: A new `Filter` instance
 
