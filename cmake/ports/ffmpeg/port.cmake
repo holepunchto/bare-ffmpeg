@@ -33,38 +33,38 @@ set(args
   --enable-cross-compile
 )
 
-# Only build the filters listed here. The buffers and sinks are the ends of a
-# graph, and `scale`, `format`, `aformat`, and `aresample` are inserted by
-# libavfilter itself to convert between filters. `negate` depends on `lut`.
+# Filters with known memory safety bugs that are fixed on FFmpeg `master` but in
+# no release. Remove the list when the pinned release has the fixes.
 set(filters
-  abuffer
-  abuffersink
-  afade
-  aformat
-  aresample
-  asetnsamples
-  astats
-  buffer
-  buffersink
-  color
-  format
-  hflip
-  hstack
-  lut
-  negate
-  nullsink
-  scale
-  sine
-  split
-  testsrc
-  transpose
-  vflip
-  volume
+  adrawgraph
+  aecho
+  amovie
+  dctdnoiz
+  drawgraph
+  flanger
+  headphone
+  histogram
+  mcompand
+  movie
+  removegrain
+  removelogo
+  showfreqs
+  showvolume
+  swapuv
+  thistogram
+  tremolo
+  v360
+  vibrato
+  waveform
 )
 
 list(JOIN filters "," filters)
 
-list(APPEND args --disable-filters "--enable-filter=${filters}")
+list(APPEND args "--disable-filter=${filters}")
+
+if(WIN32)
+  list(APPEND args --disable-filter=gfxcapture)
+endif()
 
 if(CMAKE_BUILD_TYPE MATCHES "Release")
   list(APPEND args --disable-debug)
