@@ -33,6 +33,35 @@ set(args
   --enable-cross-compile
 )
 
+# Filters with known memory safety bugs that are fixed on FFmpeg `master` but in
+# no release. Remove the list when the pinned release has the fixes.
+set(filters
+  adrawgraph
+  aecho
+  amovie
+  dctdnoiz
+  drawgraph
+  flanger
+  headphone
+  histogram
+  mcompand
+  movie
+  removegrain
+  removelogo
+  showfreqs
+  showvolume
+  swapuv
+  thistogram
+  tremolo
+  v360
+  vibrato
+  waveform
+)
+
+list(JOIN filters "," filters)
+
+list(APPEND args "--disable-filter=${filters}")
+
 if(WIN32)
   list(APPEND args --disable-filter=gfxcapture)
 endif()
