@@ -123,6 +123,18 @@ test('audio fifo rejects frames that do not match its configuration', (t) => {
   t.exception(() => fifo.peek(monoFrame, 1024))
 })
 
+test('audio fifo rejects frames that are not allocated', (t) => {
+  using fifo = createAudioFIFO()
+  using frame = new ffmpeg.Frame()
+  frame.format = ffmpeg.constants.sampleFormats.S16
+  frame.nbSamples = 1024
+  frame.channelLayout = ffmpeg.constants.channelLayouts.STEREO
+
+  t.exception(() => fifo.write(frame), /not allocated/)
+  t.exception(() => fifo.read(frame, 1024), /not allocated/)
+  t.exception(() => fifo.peek(frame, 1024), /not allocated/)
+})
+
 function createAudioFIFO({
   channels = 2,
   nbSamples = 1024,
