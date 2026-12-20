@@ -3749,6 +3749,13 @@ bare_ffmpeg__check_audio_frame(
   AVSampleFormat sample_fmt,
   int channels
 ) {
+  if (frame->extended_data[0] == NULL) {
+    int err = js_throw_error(env, NULL, "Audio frame is not allocated");
+    assert(err == 0);
+
+    throw js_pending_exception;
+  }
+
   if (frame->format == sample_fmt && frame->ch_layout.nb_channels == channels) return;
 
   int err = js_throw_error(env, NULL, "Audio frame format or channel count mismatch");
