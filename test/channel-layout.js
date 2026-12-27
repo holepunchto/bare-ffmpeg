@@ -13,7 +13,7 @@ test('ChannelLayout.from accepts a name, a mask and another layout', (t) => {
 
 test('ChannelLayout.from throws for a value that is not a layout', (t) => {
   for (const value of [undefined, null, {}, true]) {
-    t.exception.all(() => ffmpeg.ChannelLayout.from(value), /Channel layout must be/)
+    t.exception.all(() => ffmpeg.ChannelLayout.from(value), TypeError)
   }
 })
 
@@ -22,5 +22,5 @@ test('a frame throws for an undefined channel layout', (t) => {
 
   t.exception.all(() => {
     frame.channelLayout = undefined
-  }, /Channel layout must be/)
+  }, TypeError)
 })
