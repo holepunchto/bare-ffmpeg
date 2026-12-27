@@ -32,6 +32,13 @@ test('Samples.read copies PCM data back out of a frame', (t) => {
   t.alike(samplesB.data, samplesA.data)
 })
 
+test('Samples.read rejects a frame that is not allocated', (t) => {
+  using frame = makeAudioFrame()
+  const samples = new ffmpeg.Samples()
+
+  t.exception(() => samples.read(frame), /not allocated/)
+})
+
 test('Samples should expose a data getter', (t) => {
   using audioFrame = makeAudioFrame()
   const samples = new ffmpeg.Samples()

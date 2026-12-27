@@ -3876,6 +3876,8 @@ bare_ffmpeg_samples_read(
   auto sample_fmt = static_cast<AVSampleFormat>(frame->handle->format);
   auto channels = frame->handle->ch_layout.nb_channels;
 
+  bare_ffmpeg__check_audio_frame(env, frame->handle, sample_fmt, channels);
+
   std::vector<uint8_t *> dst_data(static_cast<size_t>(av_sample_fmt_is_planar(sample_fmt) ? channels : 1));
   int dst_linesize;
 

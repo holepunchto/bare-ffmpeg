@@ -66,7 +66,7 @@ Points the frame at `data`: from now on the frame reads and writes its samples t
 
 ### `Samples.read(frame)`
 
-Copies the samples of `frame` into `data`. The frame keeps its own storage.
+Copies the samples of `frame` into `data`. The frame keeps its own storage. Throws if the frame is not allocated.
 
 **Parameters:**
 
