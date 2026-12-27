@@ -344,6 +344,34 @@ test('resampler rejects frames that are not allocated', (t) => {
   t.exception(() => resampler.flush(unallocated), /not allocated/)
 })
 
+test('resampler buffers the input when the output frame is empty', (t) => {
+  using resampler = new ffmpeg.Resampler(
+    48000,
+    ffmpeg.constants.channelLayouts.STEREO,
+    ffmpeg.constants.sampleFormats.S16,
+    48000,
+    ffmpeg.constants.channelLayouts.STEREO,
+    ffmpeg.constants.sampleFormats.S16
+  )
+
+  using input = createAudioFrame(
+    64,
+    ffmpeg.constants.channelLayouts.STEREO,
+    ffmpeg.constants.sampleFormats.S16
+  )
+  using output = createAudioFrame(
+    128,
+    ffmpeg.constants.channelLayouts.STEREO,
+    ffmpeg.constants.sampleFormats.S16
+  )
+  using empty = new ffmpeg.Frame()
+  empty.format = ffmpeg.constants.sampleFormats.S16
+  empty.channelLayout = ffmpeg.constants.channelLayouts.STEREO
+
+  t.is(resampler.convert(input, empty), 0)
+  t.is(resampler.flush(output), 64)
+})
+
 test('resampler accepts sample format strings', (t) => {
   using resampler = new ffmpeg.Resampler(48000, 'STEREO', 'S16', 48000, 'STEREO', 'FLT')
 
