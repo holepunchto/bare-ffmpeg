@@ -14,7 +14,7 @@ Makes a layout from a name, a channel mask or another layout.
 
 **Returns**: A new `ChannelLayout` instance
 
-**Throws**: Error if the name is unknown
+**Throws**: Error if the name is unknown, `TypeError` if the value is anything else
 
 ```js
 const stereo = ffmpeg.ChannelLayout.from('STEREO')
