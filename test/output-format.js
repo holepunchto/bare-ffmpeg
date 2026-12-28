@@ -45,27 +45,29 @@ test('OutputFormat throws when the name is not a string', (t) => {
   t.exception.all(() => new ffmpeg.OutputFormat(null), TypeError)
 })
 
-test(
-  'OutputFormat pulse constructs or says libpulse is missing',
-  { skip: os.platform() !== 'linux' },
-  (t) => {
-    try {
-      new ffmpeg.OutputFormat('pulse')
-      t.pass('libpulse loaded')
-    } catch (err) {
-      t.ok(err.message.includes("Output format 'pulse' is not available"), err.message)
+for (const name of ['pulse', 'alsa']) {
+  test(
+    `OutputFormat ${name} constructs or says its library is missing`,
+    { skip: os.platform() !== 'linux' },
+    (t) => {
+      try {
+        new ffmpeg.OutputFormat(name)
+        t.pass('library loaded')
+      } catch (err) {
+        t.ok(err.message.includes(`Output format '${name}' is not available`), err.message)
+      }
     }
-  }
-)
+  )
 
-test(
-  'OutputFormat pulse opens or throws, never kills the process',
-  { skip: os.platform() !== 'linux' },
-  (t) => {
-    try {
-      t.ok(Array.isArray(ffmpeg.OutputFormat.listDevices('pulse')))
-    } catch (err) {
-      t.ok(err instanceof Error, err.message)
+  test(
+    `OutputFormat ${name} opens or throws, never kills the process`,
+    { skip: os.platform() !== 'linux' },
+    (t) => {
+      try {
+        t.ok(Array.isArray(ffmpeg.OutputFormat.listDevices(name)))
+      } catch (err) {
+        t.ok(err instanceof Error, err.message)
+      }
     }
-  }
-)
+  )
+}
