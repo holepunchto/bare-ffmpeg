@@ -3,7 +3,7 @@ include_guard(GLOBAL)
 find_port(libdrm)
 
 declare_port(
-  "github:intel/libva#2.23.0"
+  "github:intel/libva#2.24.1"
   libva
   MESON
   DEPENDS drm
