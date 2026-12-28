@@ -96,8 +96,6 @@ test(
   }
 )
 
-// libpulse is loaded on demand, so pulse works only where the library is
-// installed and a server is running. Either way the process survives.
 test(
   'InputFormat pulse opens or throws, never kills the process',
   { skip: os.platform() !== 'linux' },
