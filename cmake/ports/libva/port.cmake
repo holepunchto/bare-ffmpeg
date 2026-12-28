@@ -8,8 +8,8 @@ declare_port(
   MESON
   DEPENDS drm
   BYPRODUCTS
-    lib/libva.so.2.2300.0
-    lib/libva-drm.so.2.2300.0
+    lib/libva.so.2.2400.0
+    lib/libva-drm.so.2.2400.0
   ARGS
     -Denable_docs=false
     -Ddisable_drm=false
@@ -30,14 +30,14 @@ add_dependencies(va-drm ${libva})
 set_target_properties(
   va
   PROPERTIES
-  IMPORTED_LOCATION "${libva_PREFIX}/lib/libva.so.2.2300.0"
+  IMPORTED_LOCATION "${libva_PREFIX}/lib/libva.so.2.2400.0"
   IMPORTED_SONAME libva.so.2
 )
 
 set_target_properties(
   va-drm
   PROPERTIES
-  IMPORTED_LOCATION "${libva_PREFIX}/lib/libva-drm.so.2.2300.0"
+  IMPORTED_LOCATION "${libva_PREFIX}/lib/libva-drm.so.2.2400.0"
   IMPORTED_SONAME libva-drm.so.2
 )
 
