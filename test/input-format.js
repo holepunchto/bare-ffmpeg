@@ -83,17 +83,32 @@ test('InputFormat.listDevices returns an array of devices', deviceFilter, (t) =>
   }
 })
 
+test(
+  'InputFormat pulse constructs or says libpulse is missing',
+  { skip: os.platform() !== 'linux' },
+  (t) => {
+    try {
+      new ffmpeg.InputFormat('pulse')
+      t.pass('libpulse loaded')
+    } catch (err) {
+      t.ok(err.message.includes("Input format 'pulse' is not available"), err.message)
+    }
+  }
+)
+
 // libpulse is loaded on demand, so pulse works only where the library is
 // installed and a server is running. Either way the process survives.
-const pulseFilter = { skip: os.platform() !== 'linux' }
-
-test('InputFormat pulse opens or throws, never kills the process', pulseFilter, (t) => {
-  try {
-    t.ok(Array.isArray(ffmpeg.InputFormat.listDevices('pulse')))
-  } catch (err) {
-    t.ok(err instanceof Error, err.message)
+test(
+  'InputFormat pulse opens or throws, never kills the process',
+  { skip: os.platform() !== 'linux' },
+  (t) => {
+    try {
+      t.ok(Array.isArray(ffmpeg.InputFormat.listDevices('pulse')))
+    } catch (err) {
+      t.ok(err instanceof Error, err.message)
+    }
   }
-})
+)
 
 test('InputFormat name with a NUL', (t) => {
   t.exception.all(() => new ffmpeg.InputFormat('webm\0x'), TypeError)
