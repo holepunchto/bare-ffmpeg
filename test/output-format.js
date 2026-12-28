@@ -45,14 +45,14 @@ test('OutputFormat throws when the name is not a string', (t) => {
   t.exception.all(() => new ffmpeg.OutputFormat(null), TypeError)
 })
 
-// libpulse is loaded on demand, so pulse is available only where the library
-// is installed. Either way the process survives.
+// libpulse is loaded on demand, so pulse works only where the library is
+// installed and a server is running. Either way the process survives.
 const pulseFilter = { skip: os.platform() !== 'linux' }
 
 test('OutputFormat pulse opens or throws, never kills the process', pulseFilter, (t) => {
   try {
     t.ok(Array.isArray(ffmpeg.OutputFormat.listDevices('pulse')))
   } catch (err) {
-    t.ok(err.message.includes("Output format 'pulse' is not available"), err.message)
+    t.ok(err instanceof Error, err.message)
   }
 })
