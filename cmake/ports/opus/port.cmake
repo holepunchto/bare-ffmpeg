@@ -12,16 +12,14 @@ set(args
 )
 
 if(WIN32)
-  list(APPEND args -DOPUS_DISABLE_INTRINSICS=ON)
+  list(APPEND args -DOPUS_DISABLE_INTRINSICS=ON -DOPUS_STATIC_RUNTIME=ON)
 endif()
 
 declare_port(
-  "github:xiph/opus@v1.5.2"
+  "github:xiph/opus@1.6.1"
   opus
   BYPRODUCTS lib/${lib}
   ARGS ${args}
-  PATCHES
-    patches/01-windows-clang.patch
 )
 
 add_library(opus STATIC IMPORTED GLOBAL)

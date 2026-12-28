@@ -94,3 +94,7 @@ test('InputFormat pulse opens or throws, never kills the process', pulseFilter, 
     t.ok(err.message.includes("Input format 'pulse' is not available"), err.message)
   }
 })
+
+test('InputFormat name with a NUL', (t) => {
+  t.exception.all(() => new ffmpeg.InputFormat('webm\0x'), TypeError)
+})

@@ -18,7 +18,7 @@ if(WIN32)
 endif()
 
 declare_port(
-  "gitlab:AOMediaCodec/SVT-AV1@2.3.0"
+  "gitlab:AOMediaCodec/SVT-AV1@4.3.0"
   svt-av1
   BYPRODUCTS lib/${lib}
   ARGS ${args}

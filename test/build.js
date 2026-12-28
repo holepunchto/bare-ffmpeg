@@ -9,5 +9,10 @@ module.exports = function build({ device }) {
     signing = require('./signing.json')
   } catch {}
 
-  return { ...options, sign: 'provisioningProfile' in signing, ...signing }
+  const { identity: applicationIdentity, ...rest } = signing
+
+  return {
+    ...options,
+    ios: { sign: 'provisioningProfile' in signing, applicationIdentity, ...rest }
+  }
 }
