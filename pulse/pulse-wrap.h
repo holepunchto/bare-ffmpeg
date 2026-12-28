@@ -78,7 +78,8 @@ extern __typeof__(&pa_cvolume_set) bare_pa_cvolume_set;
 #define pa_cvolume_set (*bare_pa_cvolume_set)
 
 extern __typeof__(&pa_frame_size) bare_pa_frame_size;
-#define pa_frame_size (*bare_pa_frame_size)
+// Function-like: pulse_audio_dec.c also has a field named pa_frame_size.
+#define pa_frame_size(...) (*bare_pa_frame_size)(__VA_ARGS__)
 
 extern __typeof__(&pa_mainloop_free) bare_pa_mainloop_free;
 #define pa_mainloop_free (*bare_pa_mainloop_free)
