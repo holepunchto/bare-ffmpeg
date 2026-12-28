@@ -361,13 +361,19 @@ bare_ffmpeg_io_context_destroy(
 }
 
 // NULL unless the format needs a library that could not be loaded. The Linux
-// prebuilds call libpulse without linking it, so its symbols have to be in the
-// global scope before the first call, or the process dies with "symbol lookup
-// error". Never closed: libpulse starts threads that outlive this call.
+// prebuilds call libpulse and libasound without linking them, so their symbols
+// have to be in the global scope before the first call, or the process dies
+// with "symbol lookup error". Never closed: libpulse starts threads that
+// outlive this call.
 static const char *
 bare_ffmpeg_format_unavailable([[maybe_unused]] const std::string &name) {
 #ifdef __linux__
-  if (name == "pulse" && dlopen("libpulse.so.0", RTLD_LAZY | RTLD_GLOBAL) == NULL) return dlerror();
+  const char *library = NULL;
+
+  if (name == "pulse") library = "libpulse.so.0";
+  if (name == "alsa") library = "libasound.so.2";
+
+  if (library && dlopen(library, RTLD_LAZY | RTLD_GLOBAL) == NULL) return dlerror();
 #endif
 
   return NULL;
