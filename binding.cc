@@ -49,7 +49,7 @@ extern "C" {
 }
 
 #ifdef __linux__
-#include "pulse/pulse.h"
+#include <dlfcn.h>
 #endif
 
 using bare_ffmpeg_io_context_write_cb_t = js_function_t<void, js_arraybuffer_t>;
@@ -360,13 +360,14 @@ bare_ffmpeg_io_context_destroy(
   context->on_seek.reset();
 }
 
-// NULL unless the format needs a library that is loaded on demand and could
-// not be loaded, which keeps a missing libpulse a JavaScript error instead of
-// the "symbol lookup error" that kills the process.
+// NULL unless the format needs a library that could not be loaded. The Linux
+// prebuilds call libpulse without linking it, so its symbols have to be in the
+// global scope before the first call, or the process dies with "symbol lookup
+// error". Never closed: libpulse starts threads that outlive this call.
 static const char *
 bare_ffmpeg_format_unavailable([[maybe_unused]] const std::string &name) {
 #ifdef __linux__
-  if (name == "pulse") return bare_ffmpeg_pulse_load();
+  if (name == "pulse" && dlopen("libpulse.so.0", RTLD_LAZY | RTLD_GLOBAL) == NULL) return dlerror();
 #endif
 
   return NULL;
