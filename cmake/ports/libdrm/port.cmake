@@ -1,7 +1,7 @@
 include_guard(GLOBAL)
 
 declare_port(
-  "git:gitlab.freedesktop.org/mesa/drm#libdrm-2.4.128"
+  "git:gitlab.freedesktop.org/mesa/drm#libdrm-2.4.134"
   libdrm
   MESON
   BYPRODUCTS

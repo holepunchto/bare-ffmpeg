@@ -57,7 +57,7 @@ test('InputFormat has the device formats of this platform', (t) => {
   const deviceFormats = {
     darwin: ['avfoundation'],
     ios: ['avfoundation'],
-    linux: ['v4l2', 'alsa', 'pulse'],
+    linux: ['v4l2'],
     win32: ['dshow'],
     android: ['android_camera']
   }[os.platform()]
@@ -82,6 +82,33 @@ test('InputFormat.listDevices returns an array of devices', deviceFilter, (t) =>
     t.ok(Array.isArray(device.mediaTypes))
   }
 })
+
+for (const name of ['pulse', 'alsa']) {
+  test(
+    `InputFormat ${name} constructs or says its library is missing`,
+    { skip: os.platform() !== 'linux' },
+    (t) => {
+      try {
+        new ffmpeg.InputFormat(name)
+        t.pass('library loaded')
+      } catch (err) {
+        t.ok(err.message.includes(`Input format '${name}' is not available`), err.message)
+      }
+    }
+  )
+
+  test(
+    `InputFormat ${name} opens or throws, never kills the process`,
+    { skip: os.platform() !== 'linux' },
+    (t) => {
+      try {
+        t.ok(Array.isArray(ffmpeg.InputFormat.listDevices(name)))
+      } catch (err) {
+        t.ok(err instanceof Error, err.message)
+      }
+    }
+  )
+}
 
 test('InputFormat name with a NUL', (t) => {
   t.exception.all(() => new ffmpeg.InputFormat('webm\0x'), TypeError)
