@@ -48,6 +48,10 @@ extern "C" {
 #include <libswscale/swscale.h>
 }
 
+#ifdef __linux__
+#include <dlfcn.h>
+#endif
+
 using bare_ffmpeg_io_context_write_cb_t = js_function_t<void, js_arraybuffer_t>;
 using bare_ffmpeg_io_context_read_cb_t = js_function_t<int32_t, js_arraybuffer_t, int32_t>;
 using bare_ffmpeg_io_context_seek_cb_t = js_function_t<int64_t, int64_t, int>;
@@ -356,6 +360,25 @@ bare_ffmpeg_io_context_destroy(
   context->on_seek.reset();
 }
 
+// NULL unless the format needs a library that could not be loaded. The Linux
+// prebuilds call libpulse and libasound without linking them, so their symbols
+// have to be in the global scope before the first call, or the process dies
+// with "symbol lookup error". Never closed: libpulse starts threads that
+// outlive this call.
+static const char *
+bare_ffmpeg_format_unavailable([[maybe_unused]] const std::string &name) {
+#ifdef __linux__
+  const char *library = NULL;
+
+  if (name == "pulse") library = "libpulse.so.0";
+  if (name == "alsa") library = "libasound.so.2";
+
+  if (library && dlopen(library, RTLD_LAZY | RTLD_GLOBAL) == NULL) return dlerror();
+#endif
+
+  return NULL;
+}
+
 static void
 bare_ffmpeg__check_c_string(js_env_t *env, const std::string &value) {
   if (value.find('\0') == std::string::npos) return;
@@ -371,6 +394,15 @@ bare_ffmpeg_output_format_init(js_env_t *env, js_receiver_t, std::string name) {
   bare_ffmpeg__check_c_string(env, name);
 
   int err;
+
+  const char *unavailable = bare_ffmpeg_format_unavailable(name);
+
+  if (unavailable != NULL) {
+    err = js_throw_errorf(env, NULL, "Output format '%s' is not available: %s", name.c_str(), unavailable);
+    assert(err == 0);
+
+    throw js_pending_exception;
+  }
 
   const AVOutputFormat *format = av_guess_format(name.c_str(), NULL, NULL);
 
@@ -406,6 +438,15 @@ bare_ffmpeg_input_format_init(js_env_t *env, js_receiver_t, std::string name) {
   bare_ffmpeg__check_c_string(env, name);
 
   int err;
+
+  const char *unavailable = bare_ffmpeg_format_unavailable(name);
+
+  if (unavailable != NULL) {
+    err = js_throw_errorf(env, NULL, "Input format '%s' is not available: %s", name.c_str(), unavailable);
+    assert(err == 0);
+
+    throw js_pending_exception;
+  }
 
   const AVInputFormat *format = av_find_input_format(name.c_str());
 

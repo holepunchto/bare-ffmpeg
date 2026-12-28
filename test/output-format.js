@@ -1,4 +1,5 @@
 const test = require('brittle')
+const os = require('bare-os')
 const ffmpeg = require('..')
 
 test('it should expose an OutputFormat class', (t) => {
@@ -43,3 +44,30 @@ test('OutputFormat throws when the name is not a string', (t) => {
   t.exception.all(() => new ffmpeg.OutputFormat(), TypeError)
   t.exception.all(() => new ffmpeg.OutputFormat(null), TypeError)
 })
+
+for (const name of ['pulse', 'alsa']) {
+  test(
+    `OutputFormat ${name} constructs or says its library is missing`,
+    { skip: os.platform() !== 'linux' },
+    (t) => {
+      try {
+        new ffmpeg.OutputFormat(name)
+        t.pass('library loaded')
+      } catch (err) {
+        t.ok(err.message.includes(`Output format '${name}' is not available`), err.message)
+      }
+    }
+  )
+
+  test(
+    `OutputFormat ${name} opens or throws, never kills the process`,
+    { skip: os.platform() !== 'linux' },
+    (t) => {
+      try {
+        t.ok(Array.isArray(ffmpeg.OutputFormat.listDevices(name)))
+      } catch (err) {
+        t.ok(err instanceof Error, err.message)
+      }
+    }
+  )
+}
