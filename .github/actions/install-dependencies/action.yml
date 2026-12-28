@@ -19,7 +19,11 @@ runs:
     - run: brew install meson
       shell: bash
       if: ${{ inputs.platform == 'darwin' || inputs.platform == 'ios' }}
-    - run: choco install meson msys2 vulkan-sdk
+    - run: choco install meson msys2
+      shell: pwsh
+      if: ${{ inputs.platform == 'win32' }}
+    # FFmpeg n9.1 does not build against the Vulkan SDK 1.4.370 headers.
+    - run: choco install vulkan-sdk --version=1.4.363.1
       shell: pwsh
       if: ${{ inputs.platform == 'win32' }}
     - run: pacman --noconfirm -S git make pkgconf
