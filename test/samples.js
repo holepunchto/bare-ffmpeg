@@ -32,6 +32,13 @@ test('Samples.read copies PCM data back out of a frame', (t) => {
   t.alike(samplesB.data, samplesA.data)
 })
 
+test('Samples.read rejects a frame that is not allocated', (t) => {
+  using frame = makeAudioFrame()
+  const samples = new ffmpeg.Samples()
+
+  t.exception(() => samples.read(frame), /not allocated/)
+})
+
 test('Samples should expose a data getter', (t) => {
   using audioFrame = makeAudioFrame()
   const samples = new ffmpeg.Samples()
@@ -153,6 +160,16 @@ test('Samples.copy rejects frames with a different channel count', (t) => {
   target.fill(targetFrame)
 
   t.exception(() => source.copy(targetFrame))
+})
+
+test('Samples.copy rejects a target frame that is not allocated', (t) => {
+  using sourceFrame = makeAudioFrame()
+  using targetFrame = makeAudioFrame()
+
+  const source = new ffmpeg.Samples()
+  source.fill(sourceFrame)
+
+  t.exception(() => source.copy(targetFrame), /not allocated/)
 })
 
 // Helpers
