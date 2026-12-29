@@ -186,6 +186,14 @@ test('Frame.metadata.get returns null for missing keys', (t) => {
   t.is(frame.metadata.get('missing-key'), null)
 })
 
+test('a frame throws for an undefined channel layout', (t) => {
+  using frame = new ffmpeg.Frame()
+
+  t.exception.all(() => {
+    frame.channelLayout = undefined
+  }, TypeError)
+})
+
 test('frame transferData should throw on software frames', (t) => {
   using src = new ffmpeg.Frame()
   src.width = 100
