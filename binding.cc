@@ -3788,8 +3788,16 @@ bare_ffmpeg__check_audio_frame(
   js_env_t *env,
   const AVFrame *frame,
   AVSampleFormat sample_fmt,
-  int channels
+  int channels,
+  int nb_samples
 ) {
+  if (nb_samples != 0 && frame->extended_data[0] == NULL) {
+    int err = js_throw_error(env, NULL, "Audio frame is not allocated");
+    assert(err == 0);
+
+    throw js_pending_exception;
+  }
+
   if (frame->format == sample_fmt && frame->ch_layout.nb_channels == channels) return;
 
   int err = js_throw_error(env, NULL, "Audio frame format or channel count mismatch");
@@ -3877,7 +3885,7 @@ bare_ffmpeg_samples_copy(
   int32_t src_offset,
   int32_t nb_samples
 ) {
-  bare_ffmpeg__check_audio_frame(env, dst->handle, static_cast<AVSampleFormat>(src->handle->format), src->handle->ch_layout.nb_channels);
+  bare_ffmpeg__check_audio_frame(env, dst->handle, static_cast<AVSampleFormat>(src->handle->format), src->handle->ch_layout.nb_channels, nb_samples);
 
   int err = av_samples_copy(
     dst->handle->extended_data,
@@ -3909,6 +3917,8 @@ bare_ffmpeg_samples_read(
 
   auto sample_fmt = static_cast<AVSampleFormat>(frame->handle->format);
   auto channels = frame->handle->ch_layout.nb_channels;
+
+  bare_ffmpeg__check_audio_frame(env, frame->handle, sample_fmt, channels, frame->handle->nb_samples);
 
   std::vector<uint8_t *> dst_data(static_cast<size_t>(av_sample_fmt_is_planar(sample_fmt) ? channels : 1));
   int dst_linesize;
@@ -4588,8 +4598,8 @@ bare_ffmpeg_resampler_convert_frames(
 ) {
   int err;
 
-  bare_ffmpeg__check_audio_frame(env, in_frame->handle, resampler->in_fmt, resampler->in_channels);
-  bare_ffmpeg__check_audio_frame(env, out_frame->handle, resampler->out_fmt, resampler->out_channels);
+  bare_ffmpeg__check_audio_frame(env, in_frame->handle, resampler->in_fmt, resampler->in_channels, in_frame->handle->nb_samples);
+  bare_ffmpeg__check_audio_frame(env, out_frame->handle, resampler->out_fmt, resampler->out_channels, out_frame->handle->nb_samples);
 
   auto result = swr_convert(
     resampler->handle,
@@ -4649,7 +4659,7 @@ bare_ffmpeg_resampler_flush(
 ) {
   int err;
 
-  bare_ffmpeg__check_audio_frame(env, out_frame->handle, resampler->out_fmt, resampler->out_channels);
+  bare_ffmpeg__check_audio_frame(env, out_frame->handle, resampler->out_fmt, resampler->out_channels, out_frame->handle->nb_samples);
 
   auto result = swr_convert(
     resampler->handle,
@@ -4783,7 +4793,7 @@ bare_ffmpeg_audio_fifo_write(
 ) {
   int err;
 
-  bare_ffmpeg__check_audio_frame(env, frame->handle, fifo->sample_fmt, fifo->channels);
+  bare_ffmpeg__check_audio_frame(env, frame->handle, fifo->sample_fmt, fifo->channels, frame->handle->nb_samples);
 
   auto len = av_audio_fifo_write(fifo->handle, (void **) frame->handle->extended_data, frame->handle->nb_samples);
 
@@ -4807,7 +4817,7 @@ bare_ffmpeg_audio_fifo_read(
 ) {
   int err;
 
-  bare_ffmpeg__check_audio_frame(env, frame->handle, fifo->sample_fmt, fifo->channels);
+  bare_ffmpeg__check_audio_frame(env, frame->handle, fifo->sample_fmt, fifo->channels, nb_samples);
 
   auto len = av_audio_fifo_read(fifo->handle, (void **) frame->handle->extended_data, nb_samples);
 
@@ -4831,7 +4841,7 @@ bare_ffmpeg_audio_fifo_peek(
 ) {
   int err;
 
-  bare_ffmpeg__check_audio_frame(env, frame->handle, fifo->sample_fmt, fifo->channels);
+  bare_ffmpeg__check_audio_frame(env, frame->handle, fifo->sample_fmt, fifo->channels, nb_samples);
 
   auto len = av_audio_fifo_peek(fifo->handle, (void **) frame->handle->extended_data, nb_samples);
 
