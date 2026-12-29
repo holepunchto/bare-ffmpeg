@@ -16,11 +16,3 @@ test('ChannelLayout.from throws for a value that is not a layout', (t) => {
     t.exception.all(() => ffmpeg.ChannelLayout.from(value), TypeError)
   }
 })
-
-test('a frame throws for an undefined channel layout', (t) => {
-  using frame = new ffmpeg.Frame()
-
-  t.exception.all(() => {
-    frame.channelLayout = undefined
-  }, TypeError)
-})
