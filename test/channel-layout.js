@@ -3,11 +3,17 @@ const ffmpeg = require('..')
 
 const { channelLayouts } = ffmpeg.constants
 
-test('ChannelLayout.from accepts a name, a mask and another layout', (t) => {
+test('ChannelLayout.from accepts a name', (t) => {
+  t.is(ffmpeg.ChannelLayout.from('STEREO').mask, channelLayouts.STEREO)
+})
+
+test('ChannelLayout.from accepts a mask', (t) => {
+  t.is(ffmpeg.ChannelLayout.from(channelLayouts.STEREO).mask, channelLayouts.STEREO)
+})
+
+test('ChannelLayout.from accepts another layout', (t) => {
   const stereo = ffmpeg.ChannelLayout.from('STEREO')
 
-  t.is(stereo.mask, channelLayouts.STEREO)
-  t.is(ffmpeg.ChannelLayout.from(channelLayouts.STEREO).mask, channelLayouts.STEREO)
   t.is(ffmpeg.ChannelLayout.from(stereo).mask, channelLayouts.STEREO)
 })
 
