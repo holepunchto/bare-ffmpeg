@@ -66,7 +66,7 @@ Points the frame at `data`: from now on the frame reads and writes its samples t
 
 ### `Samples.read(frame)`
 
-Copies the samples of `frame` into `data`. The frame keeps its own storage. Throws if the frame is not allocated.
+Copies the samples of `frame` into `data`. The frame keeps its own storage. Throws if the frame has samples but is not allocated.
 
 **Parameters:**
 
@@ -76,7 +76,7 @@ Copies the samples of `frame` into `data`. The frame keeps its own storage. Thro
 
 ### `Samples.copy(frame[, dstOffset[, srcOffset]])`
 
-Copies the samples of the frame last given to `fill()` into `frame`, sample by sample, as `av_samples_copy()` does. Throws if `frame` is not allocated.
+Copies the samples of the frame last given to `fill()` into `frame`, sample by sample, as `av_samples_copy()` does. Throws if there are samples to copy and `frame` is not allocated.
 
 **Parameters:**
 
