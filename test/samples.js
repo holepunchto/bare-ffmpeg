@@ -162,6 +162,16 @@ test('Samples.copy rejects frames with a different channel count', (t) => {
   t.exception(() => source.copy(targetFrame))
 })
 
+test('Samples.copy rejects a target frame that is not allocated', (t) => {
+  using sourceFrame = makeAudioFrame()
+  using targetFrame = makeAudioFrame()
+
+  const source = new ffmpeg.Samples()
+  source.fill(sourceFrame)
+
+  t.exception(() => source.copy(targetFrame), /not allocated/)
+})
+
 // Helpers
 
 function makeAudioFrame({

@@ -76,7 +76,7 @@ Copies the samples of `frame` into `data`. The frame keeps its own storage. Thro
 
 ### `Samples.copy(frame[, dstOffset[, srcOffset]])`
 
-Copies the samples of the frame last given to `fill()` into `frame`, sample by sample, as `av_samples_copy()` does.
+Copies the samples of the frame last given to `fill()` into `frame`, sample by sample, as `av_samples_copy()` does. Throws if `frame` is not allocated.
 
 **Parameters:**
 
